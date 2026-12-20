@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Universal Subtitle to VieNeu-TTS (HTTP)
 // @namespace    http://tampermonkey.net/
-// @version      4.6
+// @version      4.7
 // @description  Bắt phụ đề sạch + hỗ trợ sinh trước 0ms (YouTube/HTML5 cues), PiP, Skip Intro, kéo thả tự do, tự cập nhật GitHub OTA & đồng bộ cấu hình
 // @updateURL    https://raw.githubusercontent.com/tienminh4271/vieneu-tampermonkey/main/tampermonkey_vieneu_v4.user.js
 // @downloadURL  https://raw.githubusercontent.com/tienminh4271/vieneu-tampermonkey/main/tampermonkey_vieneu_v4.user.js
@@ -1283,16 +1283,8 @@
     }
 
     function cleanSubtitle(text) {
-        const cleaned = text
-            .replace(/\[[^\]]*\]/g, "")
-            .replace(/\([^\)]*\)/g, "")
-            .replace(/【[^】]*】/g, "")
-            .replace(/[♪♫♬]+/g, "")
-            .replace(/\s+/g, " ")
-            .trim();
-
-        if (!cleaned || isNoiseLine(cleaned)) return "";
-        return cleaned;
+        // Không lọc bỏ nội dung ngoặc ()/[] hay từ khóa ở Tampermonkey — để Bộ Lọc của VieNeu PC xử lý tập trung
+        return String(text || "").replace(/\s+/g, " ").trim();
     }
 
     // --- Trích xuất toàn bộ cues YouTube (timedtext json3) ---
@@ -1540,7 +1532,7 @@
                     for (const cue of track.activeCues) {
                         if (cue.text) {
                             const plain = cue.text.replace(/<[^>]+>/g, " ").trim();
-                            if (plain && !isNoiseLine(plain)) lines.push(plain);
+                            if (plain) lines.push(plain);
                         }
                     }
                 }
@@ -1581,7 +1573,7 @@
                     return st.display !== "none" && st.visibility !== "hidden" && parseFloat(st.opacity) > 0;
                 })
                 .map((el) => (el.innerText || el.textContent || "").trim())
-                .filter((t) => t && !isNoiseLine(t))
+                .filter((t) => Boolean(t))
                 .join(" ");
             if (text) return text;
         }
@@ -1639,7 +1631,7 @@
             if (nodes.length) {
                 return Array.from(nodes)
                     .map((el) => (el.innerText || el.textContent || "").trim())
-                    .filter((t) => t && !isNoiseLine(t))
+                    .filter((t) => Boolean(t))
                     .join(" ");
             }
         }
